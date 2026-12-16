@@ -1,0 +1,1 @@
+{"name":"dots-server","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node --watch index.js","start":"node index.js"},"dependencies":{"express":"^5.1.0","mongoose":"^8.19.0","dotenv":"^16.6.1","cors":"^2.8.5"}}
