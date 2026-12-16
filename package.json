@@ -1,6 +1,23 @@
 {
-  "name": "dots-and-boxes-ai", "version": "1.0.0", "private": true, "type": "module",
-  "workspaces": ["client", "server"],
-  "scripts": {"dev":"concurrently -k -n API,WEB \"npm run dev -w server\" \"npm run dev -w client\"", "build":"npm run build -w client", "start":"npm run start -w server", "test":"node --test scripts/engine.test.js", "experiment":"node scripts/experiment.js"},
-  "devDependencies":{"concurrently":"^9.1.2"}, "engines":{"node":">=20"}
+  "name": "dots-and-boxes-ai",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "node --test scripts/engine.test.js",
+    "experiment": "node scripts/experiment.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

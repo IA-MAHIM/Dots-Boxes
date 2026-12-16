@@ -1,11 +1,13 @@
-# Dots & Boxes — AI Lab
+# Dots & Boxes — v2.0
 
 A MERN coursework prototype for CSE 4383 (Artificial Intelligence and Expert Systems). Play Dots and Boxes, compare four adversarial-search evaluation functions, and export reproducible experiments.
 
 ## Features
 
 - Human vs AI, local human vs human and animated AI vs AI (pause/resume).
-- 2×2 and 3×3 **boxes** (3×3 and 4×4 dots), adjustable minimax depth from 1–4 individual edge moves, selectable first player and AI heuristic.
+- 2×2, 3×3 and 4×4 **boxes** (3×3, 4×4 and 5×5 dots), adjustable minimax depth from 1–4 individual edge moves, selectable first player and AI heuristic.
+- Three-column light theme (left settings, center board, right live search tree), blue and teal players, and responsive layouts.
+- Real minimax traces for every move, selectable past moves and root branches, node/cutoff counts, and JSON export.
 - Correct scoring, including double-box captures and an extra move after scoring.
 - Four heuristic functions, one shared minimax/alpha-beta engine, seeded tie-breaking and capture-first move ordering.
 - Automated round-robin tournament in a browser Web Worker; progress and cancellation, win/loss/draw totals, ratios, head-to-head table, mean search times/nodes and exports.
@@ -23,7 +25,7 @@ npm test
 npm run dev
 ```
 
-Open `http://localhost:5173` (Vite prints the actual URL). The API runs on port 5000 by default. You can play immediately without MongoDB; database writes are skipped if the database is unavailable. To activate full MERN persistence, copy `.env.example` to `.env`, then set `MONGODB_URI` to a working local MongoDB or MongoDB Atlas connection string. Restart the server. Do not commit your `.env` file or secrets. The header indicates whether MongoDB is connected at page load.
+Open `http://localhost:5173` (Vite prints the actual URL). The API runs on port 5000 by default. You can play immediately without MongoDB; database writes are skipped if the database is unavailable. To activate full MERN persistence, copy `.env.example` to `.env`, then set `MONGODB_URI` to a working local MongoDB or MongoDB Atlas connection string. Restart the server. Do not commit your `.env` file or secrets. The Human results page indicates whether MongoDB is connected at page load.
 
 For a production-style local build:
 
@@ -36,9 +38,9 @@ Open `http://localhost:5000`. The Express server serves the compiled React app a
 
 ## Publish on GitHub Pages
 
-The included `.github/workflows/pages.yml` builds and deploys the **frontend** automatically. GitHub Pages cannot execute a Node.js server or MongoDB. The game and the entire experiment work on Pages with local storage. To deploy the full MERN stack, use the separate backend instructions below.
+The included `.github/workflows/main.yml` builds and deploys the **frontend** automatically. GitHub Pages cannot execute a Node.js server or MongoDB. The game and the entire experiment work on Pages with local storage. To deploy the full MERN stack, use the separate backend instructions below.
 
-1. Create an empty GitHub repository, then extract this ZIP. Upload the **contents** of this folder into the repository root, including `.github/workflows/pages.yml` (hidden folders can be missed by manual upload). Git is recommended:
+1. Create an empty GitHub repository, then extract this ZIP. Upload the **contents** of this folder into the repository root, including `.github/workflows/main.yml` (hidden folders can be missed by manual upload). Git is recommended:
    ```sh
    git init
    git add .
@@ -49,7 +51,9 @@ The included `.github/workflows/pages.yml` builds and deploys the **frontend** a
    ```
 2. In the repository, open **Settings → Pages → Build and deployment → Source → GitHub Actions**.
 3. Open **Actions → Deploy frontend to GitHub Pages → Run workflow** if needed. Wait for GitHub's build and deploy jobs to complete. Open the URL GitHub provides in Settings → Pages.
-4. To publish the source ZIP as a release, open **Releases → Draft a new release**, create tag `v1.0.0`, attach the ZIP if desired, and publish.
+4. To publish the source ZIP as a release, open **Releases → Draft a new release**, create tag `v2.0.0`, attach the ZIP if desired, and publish.
+
+For an existing repository, overwrite the project files at the root, including `.github/workflows/main.yml`. Keep only one Pages deployment workflow; delete the older `pages.yml` if present to avoid duplicate deployments. Preserve Settings → Pages → GitHub Actions.
 
 If a workflow fails, inspect the build job log first. The deployment job depends on the build and receives the `github-pages` artifact from `upload-pages-artifact`. No prebuilt bundle is included; the workflow installs dependencies and builds it.
 
@@ -69,7 +73,7 @@ This is a classroom prototype, not a production multi-user service. The database
 
 1. Open **AI experiments**, leave board 3×3, search depth 3, games/matchup 100 and seed 4383. Run the tournament. This is a deliberately chosen round-robin interpretation: the assignment asks for 100 games per heuristic but does not specify opponents; 100 games for each of six distinct pairs means 600 total games and 300 appearances per heuristic (50 starts in each pair). This exceeds the minimum and balances starting position.
 2. Export the games CSV, summary CSV and JSON. Keep screenshots and note your device and configuration. Timing is measured only around the AI search call, not UI delays or network traffic.
-3. Open **Play arena**, choose Human vs AI, select H1, play a complete match, then repeat for H2, H3 and H4. For a fairer comparison, play several games for each and alternate who starts; keep board and depth fixed.
+3. Open **Play game**, choose Human vs AI, select H1, play a complete match, then repeat for H2, H3 and H4. For a fairer comparison, play several games for each and alternate who starts; keep board and depth fixed.
 4. Open **Human results**, export your actual data. No personal games have been supplied or invented.
 5. Analyze the results in your own words; the faculty explicitly requires personal gameplay and warns about AI-generated/similar reports. Use this code as a learning aid, understand and adapt it, and follow your course rules. Do not represent the sample run as your own independently performed experiment.
 
@@ -88,18 +92,26 @@ At nonterminal cutoff states, let `D` be score difference, `s` be +1 if root AI 
 
 These are hand-designed experimental features, not claimed optimal strategies. All four use the same move ordering, depth and terminal utility. Alpha-beta pruning preserves the minimax value. In a fixed seed, randomized root ordering provides reproducible tie selection; paired games reuse seed and swap the heuristic positions. Draws count as half a win for the score rate; win/loss is wins divided by losses (infinite if wins > 0 and no losses). The winner ranking uses score rate, then total box margin, then mean nodes per move.
 
+## Live search tree
+
+Each move generates a minimax trace of the state immediately before the played edge. AI moves use their actual decision search. Human moves are evaluated with the opposing AI's heuristic from the human player's perspective (H4 for Human vs Human). The right panel defaults to the latest move; select earlier moves and root branches to inspect the played edge versus the recommended edge. H and V identify horizontal and vertical edges by one-based row and column. MAX/MIN are defined by the root moving player, not alternating levels; a capture retains the turn. Values marked ≤ or ≥ are alpha-beta bounds. Every legal root move is retained; deeper levels display at most four visited children per recorded node, with omitted/actually pruned sibling counts. The total visited-node count excludes the root, and skipped branches count immediate siblings, not estimated descendant nodes. JSON export contains the retained traces for the current match; save it before starting a new match. The visualization adds tracing overhead, so use the untraced AI tournament for timing comparisons.
+
+## Version 2 correction
+
+The original engine's population-count hexadecimal mask omitted a final F, so its heuristic features and move ordering sometimes undercounted edges. Version 2 corrects the mask and supports 40 edges using an exact JavaScript Number with separate low/high word bit tests. The four evaluation formulas are unchanged. The tournament was rerun with the original protocol; H3 is now the best measured heuristic and the default AI B. The previous files are preserved under `results/legacy-v1/` solely for reference, not as valid v2 experimental evidence. Update any v1 assignment tables, charts, recommendation and code appendix to match v2. Existing local browser match data remain labeled by engine version. The included benchmark is displayed on the experiment page if no local run is saved; run your own tournament and export it for coursework.
+
 ## Included measured results
 
 Run performed using Node.js 22.16.0 in the development environment, 3×3 boxes, depth 3, seed 4383, 100 games per matchup. 600 actual games were completed; each heuristic played 300 games. All games on an odd-box board have a winner.
 
 | Heuristic | Wins | Losses | Draws | Win % | W/L |
 |---|---:|---:|---:|---:|---:|
-| H2 | 157 | 143 | 0 | 52.33 | 1.10 |
-| H3 | 155 | 145 | 0 | 51.67 | 1.07 |
-| H4 | 145 | 155 | 0 | 48.33 | 0.94 |
-| H1 | 143 | 157 | 0 | 47.67 | 0.91 |
+| H3 | 177 | 123 | 0 | 59.00 | 1.44 |
+| H2 | 159 | 141 | 0 | 53.00 | 1.13 |
+| H4 | 146 | 154 | 0 | 48.67 | 0.95 |
+| H1 | 118 | 182 | 0 | 39.33 | 0.65 |
 
-H2 leads narrowly in this run; this is not proof of general superiority. Search depth, board geometry, starting position and random ties can change rankings. Timing depends on hardware. Re-run under additional seeds or depths for stronger evidence.
+H3 leads in this run; this is not proof of general superiority. Search depth, board geometry, starting position and random ties can change rankings. Timing depends on hardware. Re-run under additional seeds or depths for stronger evidence.
 
 Reproduce without npm dependencies (only Node is required for this CLI):
 
@@ -114,7 +126,8 @@ Arguments are games per matchup, depth, box-grid size, seed. Results overwrite t
 ```
 client/                  React / Vite application
   src/main.jsx           UI, gameplay controls, result tables
-  src/style.css          Responsive styling
+  src/style.css          Responsive light styling
+  src/SearchTree.jsx     Real move-by-move search visualization
   src/worker.js          Non-blocking tournament worker
 server/index.js          Express / MongoDB API
 shared/engine.js         Rules, heuristics, minimax, alpha-beta
